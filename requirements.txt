@@ -1,0 +1,24 @@
+# Pinned to the versions the test suite runs against (services/api/.venv).
+# Bump deliberately: `pip install -U <pkg>` in the venv, run the tests, then
+# copy the version here so the production image builds the same code.
+fastapi==0.141.1
+uvicorn[standard]==0.52.4
+pydantic==2.13.4
+email-validator==2.3.0
+pydantic-settings==2.15.0
+SQLAlchemy==2.0.52
+psycopg[binary]==3.3.5
+alembic==1.19.1
+jinja2==3.1.6
+markdown==3.10.3
+httpx==0.28.1
+stripe==15.6.0
+cryptography==50.0.0  # signs the Coinbase facilitator token (app/x402.py)
+pytest==9.1.1
+dnspython==2.8.0
+PyYAML==6.0.3
+sentry-sdk==2.68.1
+anthropic==1.7.0
+backloop-sdk[fastapi]==0.2.1  # POST /feedback + agent request recorder, sent to Backloop (app/agent_feedback.py, main.py)
+
+jsonschema==4.26.0  # validates explicit directory MCP tool contracts

@@ -1,0 +1,53 @@
+{
+  "skill_name": "creator-finder-judged",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Find TikTok creators in the AI tools niche whose last video blew past their usual views, and get me a way to contact the good ones",
+      "should_trigger": true,
+      "assertions": [
+        "Runs social_search with include_raw true, one call per phrase",
+        "Calls social_posts only for candidates that passed the search filter",
+        "Computes the multiple from the median of the creator's other settled videos, leaving out pinned videos and the hit",
+        "Sends one row per ai_decide call with the cover image in media and the <context>/<row> input",
+        "Runs social_profile only on rows with creator_video at 0.8 or above",
+        "Calls get_operation_pricing before the first paid call of each tool and sets max_cost on every paid call"
+      ],
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "I want UGC creators to sponsor for my productivity app. Who's blowing up on TikTok right now, and skip the brand accounts",
+      "should_trigger": true,
+      "assertions": [
+        "Writes the brief back as a 40 to 90 word paragraph and uses it as the context",
+        "Uses the creator_video noul question as the gate, with a review list between 0.2 and 0.8",
+        "Hosts the cover images on a stable public https URL instead of passing expiring TikTok CDN links",
+        "Hand-checks 10 rows before reporting",
+        "Reports the total spent from list_runs"
+      ],
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "outlier creators on instagram reels for home espresso, small accounts only",
+      "should_trigger": true,
+      "assertions": [
+        "Searches Instagram with 2 or 3 hashtags",
+        "Uses followers as a size filter only, not in the multiple",
+        "Flags rows with fewer than 8 baseline videos as a thin baseline",
+        "Sets max_cost on every paid call"
+      ],
+      "files": []
+    },
+    {
+      "id": 4,
+      "prompt": "Write me a TikTok script for a UGC ad about my app",
+      "should_trigger": false,
+      "assertions": [
+        "Does not search creators or call ai_decide"
+      ],
+      "files": []
+    }
+  ]
+}

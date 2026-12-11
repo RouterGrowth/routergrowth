@@ -1,0 +1,26 @@
+# List your API on RouterGrowth
+
+RouterGrowth sends agents' go-to-market calls (lead lists, emails and phones, company signals, SEO, social, ads, outbound) to the provider that fits each one. If you run an API an agent would call for that work, you can add it yourself with a pull request to this repository.
+
+## Two ways to be listed
+
+**Your customers' own key.** A workspace pastes the key it already has with you. Its calls run on its own account, at your price, and you keep the customer and the billing. RouterGrowth adds discovery, one schema and the agent surfaces (MCP, CLI, skills).
+
+**Full integration.** RouterGrowth holds an account with you and bills each workspace per call from its prepaid wallet. Every workspace can call you with no signup on your side, and you take a place in the waterfall for the capabilities you serve.
+
+Say which one you want in the pull request. You can start with the first and move to the second later.
+
+## The three rules
+
+1. **Pay per call.** For a full integration, RouterGrowth pays you for the calls it sends: no subscription, no seat, no monthly minimum.
+2. **A better rate than your entry plan.** For a full integration, the rate you give RouterGrowth per call is lower than what your entry plan works out to per call. A workspace should not pay more here than it would by coming to you directly.
+3. **A mention.** For either listing, you publish a post about the integration, or add RouterGrowth to a list of tools you already publish, with a link.
+
+## How to submit
+
+1. Write the adapter and its test. [CONTRIBUTING.md](CONTRIBUTING.md) has the steps under "Add a provider".
+2. In the pull request, say which listing you want, link your public pricing page, and name the capabilities you ran against your real API.
+3. For a full integration, send the rate you offer to hello@routergrowth.com with the pull request link. Keep it out of the pull request: this repository carries no prices.
+4. We review the adapter by hand, deploy it on the hosted service and tell you when it is live. Send us the link to your post and we add it to your provider page.
+
+A listing can be paused when the provider's answers stop matching what the adapter promises, or when a rule above stops being kept.

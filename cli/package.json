@@ -1,0 +1,29 @@
+{
+  "name": "routergrowth",
+  "version": "0.7.3",
+  "description": "RouterGrowth CLI: the OpenRouter for GTM. Discover, inspect and run GTM data capabilities against one balance.",
+  "bin": {
+    "routergrowth": "bin/routergrowth.js"
+  },
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "files": [
+    "bin"
+  ],
+  "keywords": [
+    "growth",
+    "gtm",
+    "data",
+    "api",
+    "router",
+    "agents"
+  ],
+  "author": "RouterGrowth",
+  "license": "MIT",
+  "homepage": "https://www.routergrowth.com"
+}

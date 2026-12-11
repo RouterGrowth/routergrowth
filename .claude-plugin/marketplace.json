@@ -1,0 +1,33 @@
+{
+  "name": "routergrowth",
+  "owner": {
+    "name": "RouterGrowth",
+    "email": "hello@routergrowth.com"
+  },
+  "plugins": [
+    {
+      "name": "routergrowth",
+      "description": "Twenty-two GTM skills on live data for Claude and other agents: ICP and hiring-signal lead lists, local business leads, list enrichment with verified work emails, account research, competitor ads, SEO competitor gaps, AI visibility audits, social and Reddit research, and email sent only after you approve it. Pay per call, no subscription.",
+      "source": "./",
+      "category": "productivity",
+      "homepage": "https://www.routergrowth.com/skills",
+      "keywords": [
+        "gtm",
+        "sales",
+        "research",
+        "leads",
+        "enrichment",
+        "linkedin",
+        "instagram",
+        "tiktok",
+        "youtube",
+        "seo",
+        "aeo"
+      ],
+      "version": "0.4.0"
+    }
+  ],
+  "metadata": {
+    "description": "GTM research and messaging workflows for Claude, open source, running on the RouterGrowth connector: pay per call, one balance."
+  }
+}
