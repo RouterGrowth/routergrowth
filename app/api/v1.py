@@ -97,7 +97,8 @@ def capability_payload(slug: str, db: Session | None = None, markup_bps: int | N
     prices = ([Decimal(o["price"]["amount"]) for o in funded if o["executable"]]
               or [Decimal(o["price"]["amount"]) for o in funded])
     platforms = sorted({p for o in offers for p in o["platforms"]})
-    simulated = not get_settings().enable_live_providers
+    from ..routing import mock_fallback
+    simulated = not get_settings().enable_live_providers or mock_fallback(slug)
     return {
         "capability": slug,
         "title": cap.get("title"),

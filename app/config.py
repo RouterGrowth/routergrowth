@@ -101,6 +101,7 @@ class Settings(BaseSettings):
     gemini_api_key: str = ""
     typesafe_api_key: str = ""
     enable_live_providers: bool = False
+    mock_fallback: bool = False
     promotional_credit_micro: int = 0
     ad_work_email_credit_micro: int = 0
     disposable_signup_credit_micro: int = 0

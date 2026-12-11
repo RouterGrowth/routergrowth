@@ -49,12 +49,24 @@ def _input_price(quote: InputQuote | None, provider: str, catalog_micro: int) ->
     return (catalog_micro, "for one result") if q is None else (q, "for this input")
 
 
+def mock_fallback(capability: str) -> bool:
+    """True when MOCK_FALLBACK is on and no keyed or keyless provider serves this capability:
+    it then answers from the mock adapter, marked simulated, instead of refusing the run."""
+    settings = get_settings()
+    if not (settings.enable_live_providers and settings.mock_fallback):
+        return False
+    cap = CAPABILITIES.get(capability) or {}
+    return not any(is_live(o["provider"], capability) for o in cap.get("offers", [])
+                   if PROVIDERS[o["provider"]].get("status") != "planned"
+                   and PROVIDERS[o["provider"]].get("mode") != "customer_byok")
+
+
 def _candidates(capability: str, max_cost_micro: int | None, quote: InputQuote | None = None,
                 covers: InputCovers | None = None) -> list[dict]:
     cap = CAPABILITIES.get(capability)
     if cap is None:
         raise err("capability_not_found", f"Unknown capability '{capability}'. See /v1/catalog/capabilities.")
-    live_mode = get_settings().enable_live_providers
+    live_mode = get_settings().enable_live_providers and not mock_fallback(capability)
     executable = effective_status(capability) == "live" if live_mode else cap["status"] == "live"
     if not executable:
         raise err("provider_not_available", f"Capability '{capability}' is coming_soon and cannot be executed yet.")

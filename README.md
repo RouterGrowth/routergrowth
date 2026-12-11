@@ -1,6 +1,23 @@
+<p align="center">
+  <img src="assets/hero.png" alt="RouterGrowth: the open-source GTM data router" width="100%">
+</p>
+
 # RouterGrowth
 
 **The open-source GTM data router.**
+
+[![ci](https://github.com/RouterGrowth/routergrowth/actions/workflows/ci.yml/badge.svg)](https://github.com/RouterGrowth/routergrowth/actions/workflows/ci.yml) [![license: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-0c7c59.svg)](LICENSE) [![skills: 22](https://img.shields.io/badge/skills-22-0c7c59.svg)](#skills) [![MCP](https://img.shields.io/badge/MCP-remote%20%2B%20self--hosted-0c7c59.svg)](docs/quickstart-mcp.md)
+
+> **Are you an AI agent?** Read [`skills/routergrowth/SKILL.md`](skills/routergrowth/SKILL.md), or fetch `https://www.routergrowth.com/SKILL.md` and save it to your skills folder. It covers setup and every call.
+
+Ask your agent for the job, not the vendor:
+
+```text
+> Who is the hiring manager behind this job post? Get their work email.
+> Which companies started hiring SDRs this month? Find their heads of sales.
+> How does competitor.com get its search traffic and links?
+> What do ChatGPT and Perplexity say when someone asks for a tool like ours?
+```
 
 One API, one MCP server and one CLI in front of the data providers a go-to-market agent needs: work emails, lead lists, company and people enrichment, SEO and AI answer visibility, social posts and profiles, ad libraries, local businesses, news, and outbound on email and LinkedIn. Your agent asks for a capability (`contact.find`, `people.search`, `seo.serp`), the router picks the provider, falls back to the next one when the first misses, and returns one normalized answer with a receipt.
 
@@ -78,7 +95,7 @@ uvicorn app.main:app --port 8000
 curl -s localhost:8000/v1/discover -H "Authorization: Bearer $ROUTERGROWTH_API_KEY" -H "Content-Type: application/json" -d '{"query": "find a work email"}'
 ```
 
-Out of the box every capability answers from the mock adapter: real schemas, made-up data, no network. Set `ENABLE_LIVE_PROVIDERS=true` and add the provider keys you have to `.env`; each capability then routes across the providers you keyed and skips the others.
+Out of the box, Hacker News search (`social.search`) answers with real data and needs no key. Every other capability answers from the mock adapter (real schemas, sample data, marked `"simulated": true`) until you add a provider key for it to `.env`; from then on it routes across the providers you keyed. Set `MOCK_FALLBACK=false` to refuse a run instead of answering with sample data.
 
 Point your agent at your own server:
 
@@ -124,32 +141,49 @@ Each provider is one module in `app/adapters/`. The catalog lists the providers 
 
 ## Skills
 
-Twenty-two skills in `skills/` turn the capabilities into finished GTM work. They ship in the Claude Code plugin, and as native manifests for Codex (`.codex-plugin`), Cursor (`.cursor-plugin`) and Gemini CLI (`gemini-extension.json`). Any agent that reads skills can add them with `npx skills add RouterGrowth/routergrowth`.
+Twenty-two skills in `skills/` turn the capabilities into finished GTM work. Install them in any agent that reads skills:
 
-| Skill | What it does |
+```bash
+npx skills add RouterGrowth/routergrowth
+```
+
+They also ship in the Claude Code plugin above, and as native manifests for Codex (`.codex-plugin`), Cursor (`.cursor-plugin`) and Gemini CLI (`gemini-extension.json`). `routergrowth` is the base skill every other one builds on: how to discover, inspect and run, and what each capability is for.
+
+**Find leads**
+
+| Ask your agent | Skill |
 | --- | --- |
-| `routergrowth` | The base skill: how to discover, inspect and run, and what each capability is for |
-| `icp-lead-list` | An ideal customer profile in, a scored lead list with verified emails out |
-| `icp-judged-leads` | A people search where every row is judged against your ICP before any email is paid for |
-| `job-post-hiring-manager` | One job posting in, the person who owns the role out, with a verified work email |
-| `private-company-finder` | Private companies that match an investment thesis, judged one by one |
-| `creator-finder-judged` | TikTok and Instagram creators whose recent video beat their usual views, judged before any contact lookup |
-| `hiring-signal-leads` | Companies hiring for the role you sell to, their buyers and a first email for each |
-| `local-business-leads` | Local businesses from Google Maps, filtered, with contacts |
-| `list-enrichment` | Your CSV or pasted list, enriched with work emails and company data |
-| `account-research` | A one-page brief on a company and the person you are meeting |
-| `email-list-pipeline` | A verified contact list and personalised emails for people you have a reason to write to |
-| `intent-messaging` | A multichannel sequence for people showing a dated public intent signal |
-| `linkedin-drafts` | LinkedIn messages you send yourself, to people with a reason to hear from you |
-| `sdr-daily` | One day of an SDR loop: replies, bounces, acceptances and the next messages |
-| `social-lead-discovery` | Leads from posts and comments on X, Instagram, TikTok and YouTube |
-| `competitor-ads-teardown` | The ads competitors run now, their landing pages and what they say |
-| `seo-competitor-gap` | The search traffic competitors win and you do not |
-| `reverse-engineer-growth` | How a company gets its search traffic and links, with every page and backlink labelled |
-| `ai-visibility-audit` | What ChatGPT, Claude, Gemini and Perplexity say about your brand and category |
-| `brand-mention-sweep` | Every public mention of a brand and its competitors over the last 90 days |
-| `reddit-surface-map` | The Reddit threads and subreddits that own your category |
-| `community-help-drafts` | Reddit and X questions you can answer, with a draft reply you post yourself |
+| Build me 50 heads of RevOps at Series A SaaS companies in Germany, with verified emails | [`icp-lead-list`](skills/icp-lead-list/SKILL.md) |
+| Pull 200 VPs of Sales, keep only the ones that fit our ICP, then find their emails | [`icp-judged-leads`](skills/icp-judged-leads/SKILL.md) |
+| Which companies started hiring SDRs this month? Find their heads of sales | [`hiring-signal-leads`](skills/hiring-signal-leads/SKILL.md) |
+| Who is the hiring manager behind this job post? Get their work email | [`job-post-hiring-manager`](skills/job-post-hiring-manager/SKILL.md) |
+| Dentists in Lyon with no website, with their phone numbers | [`local-business-leads`](skills/local-business-leads/SKILL.md) |
+| Find people on X and TikTok asking for a Clay alternative | [`social-lead-discovery`](skills/social-lead-discovery/SKILL.md) |
+| Find fitness creators on TikTok whose last video beat their usual views | [`creator-finder-judged`](skills/creator-finder-judged/SKILL.md) |
+| Seed and Series A climate startups announced this month that fit our thesis | [`private-company-finder`](skills/private-company-finder/SKILL.md) |
+
+**Enrich and research**
+
+| Ask your agent | Skill |
+| --- | --- |
+| Add work emails and company size to this CSV | [`list-enrichment`](skills/list-enrichment/SKILL.md) |
+| Brief me on this company and the person I am meeting there tomorrow | [`account-research`](skills/account-research/SKILL.md) |
+| What ads is our competitor running right now, and where do they send people? | [`competitor-ads-teardown`](skills/competitor-ads-teardown/SKILL.md) |
+| Which keywords does competitor.com rank for that we do not? | [`seo-competitor-gap`](skills/seo-competitor-gap/SKILL.md) |
+| How does competitor.com get its search traffic and links? | [`reverse-engineer-growth`](skills/reverse-engineer-growth/SKILL.md) |
+| What do ChatGPT and Perplexity say when someone asks for a tool like ours? | [`ai-visibility-audit`](skills/ai-visibility-audit/SKILL.md) |
+| Every public mention of us and our two main competitors in the last 90 days | [`brand-mention-sweep`](skills/brand-mention-sweep/SKILL.md) |
+| Which Reddit threads rank in Google for "best CRM for startups"? | [`reddit-surface-map`](skills/reddit-surface-map/SKILL.md) |
+
+**Messaging**
+
+| Ask your agent | Skill |
+| --- | --- |
+| Write a first email to these 30 people and send each one after I approve it | [`email-list-pipeline`](skills/email-list-pipeline/SKILL.md) |
+| Reach the people who just posted about switching CRMs, on LinkedIn then email | [`intent-messaging`](skills/intent-messaging/SKILL.md) |
+| Draft LinkedIn messages for the people who accepted my invite this week | [`linkedin-drafts`](skills/linkedin-drafts/SKILL.md) |
+| Run today's SDR loop: replies, bounces, new acceptances and the next messages | [`sdr-daily`](skills/sdr-daily/SKILL.md) |
+| Find Reddit and X questions I can answer today, and draft the replies | [`community-help-drafts`](skills/community-help-drafts/SKILL.md) |
 
 No skill sends, posts or buys without the user's approval in the conversation.
 

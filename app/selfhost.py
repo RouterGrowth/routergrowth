@@ -47,6 +47,10 @@ def _notes() -> list[str]:
     if not settings.enable_live_providers:
         notes.append("ENABLE_LIVE_PROVIDERS is off: every capability answers from the mock adapter. "
                      "Set it to true and add provider keys to reach real data.")
+    elif settings.mock_fallback:
+        notes.append("Hacker News search answers with real data now. Every capability you have no "
+                     "provider key for answers from the mock adapter, marked \"simulated\": true. Add "
+                     "keys to .env to make them real, and set MOCK_FALLBACK=false to refuse instead.")
     if settings.api_key_hash_secret == "dev-only-api-key-hash-secret":
         notes.append("API_KEY_HASH_SECRET is the development default. Set your own "
                      "(openssl rand -hex 32) before you mint keys you keep: changing it later "
