@@ -1,6 +1,6 @@
 # List your API on RouterGrowth
 
-RouterGrowth sends agents' go-to-market calls (lead lists, emails and phones, company signals, SEO, social, ads, outbound) to the provider that fits each one. If you run an API an agent would call for that work, you can add it yourself with a pull request to this repository.
+RouterGrowth sends agents' go-to-market calls (lead lists, emails and phones, company signals, SEO, social, ads, outbound) to the provider that fits each one. If you run an API an agent would call for that work, you can add it yourself with a pull request, or ask us to add it with a "List my API" issue.
 
 ## Two ways to be listed
 
@@ -8,7 +8,7 @@ RouterGrowth sends agents' go-to-market calls (lead lists, emails and phones, co
 
 **Full integration.** RouterGrowth holds an account with you and bills each workspace per call from its prepaid wallet. Every workspace can call you with no signup on your side, and you take a place in the waterfall for the capabilities you serve.
 
-Say which one you want in the pull request. You can start with the first and move to the second later.
+Say which one you want when you submit. You can start with the first and move to the second later.
 
 ## The rules
 
@@ -19,9 +19,18 @@ Say which one you want in the pull request. You can start with the first and mov
 
 ## How to submit
 
+There are two doors. Both are public, and both end in the same hand review.
+
+**With an engineer: a pull request.** Fork this repository, add your adapter on a branch, and open a pull request from your fork.
+
 1. Write the adapter and its test. [CONTRIBUTING.md](CONTRIBUTING.md) has the steps under "Add a provider".
 2. In the pull request, say which listing you want and which capability area your API serves (enrichment, signals, SEO, social, ads or actions), link your API documentation and your public pricing page, and name the capabilities you ran against your real API.
-3. For a full integration, send the rate you offer to providers@routergrowth.com with the pull request link. Keep it out of the pull request: this repository carries no prices.
+
+**Without one: a "List my API" issue.** [Open the form](https://github.com/RouterGrowth/routergrowth/issues/new?template=list-my-api.yml), fill in your docs, pricing page and the calls an agent would make, and we write the adapter. It takes longer than a pull request, because we write the adapters in turn.
+
+Then, either way:
+
+3. For a full integration, send the rate you offer to providers@routergrowth.com with the link to your pull request or issue. Keep it out of GitHub: this repository carries no prices.
 4. We review the adapter by hand, deploy it on the hosted service and tell you when it is live. Send us the link to your post and we add it to your provider page. Questions before you start go to the same address.
 
 A listing can be paused when the provider's answers stop matching what the adapter promises, or when a rule above stops being kept.

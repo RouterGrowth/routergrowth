@@ -1,0 +1,78 @@
+name: List my API
+description: Ask for your API to be listed on RouterGrowth without writing the adapter yourself.
+title: "List my API: "
+labels: ["provider"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for wanting to be listed. Read [PROVIDERS.md](https://github.com/RouterGrowth/routergrowth/blob/main/PROVIDERS.md) first: it explains the two listings and the four rules.
+
+        This issue is public. Put no prices, keys or private contacts here. For a full integration, email the per-call rate you offer to providers@routergrowth.com with the link to this issue.
+
+        Have an engineer? A pull request with the adapter is faster: see "Add a provider" in [CONTRIBUTING.md](https://github.com/RouterGrowth/routergrowth/blob/main/CONTRIBUTING.md).
+  - type: input
+    id: company
+    attributes:
+      label: Company and product
+      placeholder: Acme Data, the Acme People API
+    validations:
+      required: true
+  - type: dropdown
+    id: listing
+    attributes:
+      label: Which listing do you want?
+      options:
+        - "Your customers' own key: a workspace pastes its key with you, you keep the billing"
+        - "Full integration: RouterGrowth holds an account and pays you per call"
+        - Not sure yet
+    validations:
+      required: true
+  - type: checkboxes
+    id: areas
+    attributes:
+      label: What does your API serve?
+      options:
+        - label: Enrichment (people, companies, emails, phones)
+        - label: Signals (hiring, funding, news, technographics, intent)
+        - label: SEO and AI search
+        - label: Social (profiles, posts, comments)
+        - label: Ads
+        - label: Actions (sending email, LinkedIn, other channels)
+  - type: input
+    id: docs
+    attributes:
+      label: Link to your API documentation
+      placeholder: https://docs.acme.com/api
+    validations:
+      required: true
+  - type: input
+    id: pricing
+    attributes:
+      label: Link to your public pricing page
+      placeholder: https://acme.com/pricing
+    validations:
+      required: true
+  - type: textarea
+    id: calls
+    attributes:
+      label: The calls an agent would make
+      description: Two or three requests you would list first, with what each one returns and whether a miss is free.
+    validations:
+      required: true
+  - type: textarea
+    id: mention
+    attributes:
+      label: Your mention
+      description: Where you will publish a post about the integration, or the list of tools you will add RouterGrowth to.
+    validations:
+      required: true
+  - type: checkboxes
+    id: rules
+    attributes:
+      label: Before you submit
+      options:
+        - label: Our company's GitHub account starred this repository.
+          required: true
+        - label: For a full integration, our per-call rate here is lower than what our entry plan works out to, with no subscription, seat or minimum.
+        - label: I will email the rate to providers@routergrowth.com, not post it here.

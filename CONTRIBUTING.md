@@ -20,7 +20,7 @@ The tests need no network and no provider keys: providers answer from recorded r
 
 ## Add a provider
 
-Listing your own API? Read [PROVIDERS.md](PROVIDERS.md) first for the two kinds of listing and their rules.
+Listing your own API? Read [PROVIDERS.md](PROVIDERS.md) first for the two kinds of listing and their rules. No engineer to write the adapter? Open a ["List my API" issue](https://github.com/RouterGrowth/routergrowth/issues/new?template=list-my-api.yml) and we write it.
 
 1. Write `app/adapters/<provider>.py`. Copy the shape of a small adapter such as `hunter.py`: the provider's base URL, an `ENDPOINTS` map from capability to the provider paths it calls, a `PRICING` map left at zero (this repository carries no prices), the request for each capability and a function that turns the provider's answer into the capability's output schema.
 2. Register it in `LIVE_ADAPTERS` in `app/adapters/__init__.py` with the setting that holds its key, and add that setting to `app/config.py` and `.env.example`.
