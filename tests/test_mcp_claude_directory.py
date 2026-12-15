@@ -93,3 +93,21 @@ def test_company_enrichment_runs_in_sandbox(signed_up):
                                            'arguments': {'input': {'domain': 'example.com'}, 'max_cost': '1'}})
     assert not result.get('isError'), result
     assert result['structuredContent']['run_id']
+
+
+def test_deliverability_checks_are_one_operation_each(signed_up):
+    from app import mcp
+    tools = {t['name']: t for t in rpc(signed_up, 'tools/list')['tools']}
+    wanted = {'email_domain_health', 'email_placement_test', 'email_placement_results',
+              'email_blacklist_monitor_add', 'email_blacklist_monitor_remove', 'email_blacklist_status'}
+    assert wanted <= set(tools) and 'email_blacklist_monitor' not in tools
+    test = tools['email_placement_test']['inputSchema']['properties']['input']['properties']
+    assert 'method' in test and not {'schedule', 'action', 'test_id'} & set(test)
+    assert 'action' not in tools['email_blacklist_monitor_add']['inputSchema']['properties']['input']['properties']
+    for name, action in (('email_blacklist_monitor_add', 'add'), ('email_blacklist_monitor_remove', 'remove')):
+        with patch.object(mcp, '_call_tool', return_value={'content': [], 'isError': False}) as execute:
+            rpc(signed_up, 'tools/call', {'name': name, 'arguments': {'input': {'domain': 'getacme.com'}, 'max_cost': '2'}})
+        sent = execute.call_args
+        assert 'email.blacklist_monitor' in str(sent) and f"'action': '{action}'" in str(sent), sent
+    assert not tools['email_domain_health']['annotations'].get('destructiveHint')
+    assert tools['email_blacklist_monitor_add']['annotations'].get('destructiveHint')

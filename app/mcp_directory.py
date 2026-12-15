@@ -26,6 +26,8 @@ linkedin.message linkedin.messages instagram.accounts instagram.account
 instagram.profile instagram.message instagram.messages whatsapp.accounts
 whatsapp.account whatsapp.profile whatsapp.message whatsapp.messages gmail.accounts
 gmail.account gmail.send gmail.messages aeo.keywords aeo.mentions
+email.domain_health email.placement_test email.placement_results
+email.blacklist_monitor email.blacklist_status
 """.split()
 
 INSTRUCTIONS = (
@@ -41,6 +43,7 @@ INSTRUCTIONS = (
 )
 
 EXTERNAL_WRITES = {'domain.register', 'domain.dns', 'email.domain', 'email.inbox', 'email.send', 'email.warmup',
+                   'email.placement_test', 'email.blacklist_monitor',
                    'linkedin.account', 'linkedin.profile', 'linkedin.invite', 'linkedin.message',
                    'instagram.account', 'instagram.message', 'whatsapp.account', 'whatsapp.message',
                    'gmail.account', 'gmail.send'}
@@ -87,6 +90,10 @@ def definitions(auth, db, profile='openai'):
             variants = [('email_warmup_' + a, {'action': a}, {'action'}) for a in ('start', 'pause', 'resume', 'stop')]
         elif slug == 'email.inbox':
             variants = [('create_email_inbox', {}, {'inbox_id'}), ('rename_email_inbox', {}, {'name', 'domain'})]
+        elif slug == 'email.blacklist_monitor':
+            variants = [('email_blacklist_monitor_' + a, {'action': a}, {'action'}) for a in ('add', 'remove')]
+        elif slug == 'email.placement_test':
+            variants = [('email_placement_test', {'action': 'create'}, {'action', 'test_id', 'schedule'})]
         for name, fixed, removed in variants:
             if slug in ('email.domain', 'email.inbox'):
                 removed = removed | {'delete'}
@@ -106,7 +113,16 @@ def definitions(auth, db, profile='openai'):
             desc = cap['summary'] + ' Uses the connected workspace balance; returns a run receipt and result. '
             if slug in EXTERNAL_WRITES:
                 desc += 'May access or change the connected account as described; use only with user authorization. '
-            if fixed:
+            if slug == 'email.blacklist_monitor':
+                desc = ('Only ' + fixed['action'] + ' a blacklist monitor for the specified sending domain or IP. '
+                        + ('Adding one debits the connected workspace balance for its first 30 days and renews until removed. '
+                           if fixed['action'] == 'add' else 'Removing one ends its renewal and refunds nothing. ')
+                        + 'Requires user authorization; returns a run receipt.')
+            elif slug == 'email.placement_test':
+                desc = ('Run one inbox placement test: where an email lands (inbox, spam or promotions) across seed mailboxes. '
+                        'Debits the connected workspace balance per test; with method inbox the test email is sent from the '
+                        'specified inbox. Requires user authorization; returns a run receipt.')
+            elif fixed:
                 desc = 'Only ' + fixed['action'] + ' warm-up for the specified inbox. Changes warm-up state and may debit the connected workspace balance under its warm-up billing terms. Requires user authorization; returns a run receipt.'
             if slug == 'domain.register':
                 desc += 'Registers a domain through RouterGrowth using the existing workspace balance. Confirm the domain and authorized cost with the user before execution.'

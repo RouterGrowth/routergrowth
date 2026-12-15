@@ -1,6 +1,6 @@
 # Email inboxes and sending
 
-Give your agent its own email inboxes on a domain you own, then send email and read the replies through them with the same RouterGrowth key, over REST, the CLI or MCP. Domains and inboxes belong to your workspace. This page covers getting a domain, setting it up for sending, creating and warming up inboxes, sending and reading, the checks every send passes and the monthly fees.
+Give your agent its own email inboxes on a domain you own, then send email and read the replies through them with the same RouterGrowth key, over REST, the CLI or MCP. Domains and inboxes belong to your workspace. This page covers getting a domain, setting it up for sending, creating and warming up inboxes, checking deliverability, sending and reading, the checks every send passes and the monthly fees.
 
 To send from a Gmail, Google Workspace, Outlook or Microsoft 365 mailbox you already use, connect it as a [connected account](/docs/connected-accounts#gmail) instead. The [last section](#agent-inboxes-or-gmail) compares the two.
 
@@ -13,6 +13,7 @@ To send from a Gmail, Google Workspace, Outlook or Microsoft 365 mailbox you alr
 | Set the domain up for sending | `email.domain`, `domain.dns` |
 | Create, rename or delete an inbox | `email.inbox` |
 | Warm an inbox up | `email.warmup`, `email.warmup_status` (free) |
+| Check deliverability | `email.domain_health`, `email.placement_test`, `email.placement_results` (free), `email.blacklist_monitor`, `email.blacklist_status` (free) |
 | Send and read | `email.send`, `email.messages` |
 
 Use [inspect](/docs/api/inspect) for each capability's current schema and price. The examples run the CLI with a live key and wait up to 30 seconds for the result; take your own `--max-cost` from `inspect`.
@@ -85,6 +86,26 @@ routergrowth run -c email.warmup_status -i '{"inbox_id":"alex@getacme.com"}' --w
 
 Keep cold volume at or below the warm-up volume until the ramp completes. A mailbox hosted elsewhere (Google Workspace, Microsoft 365, any SMTP host) can be warmed up too: `action: "connect"` with its address returns a one-time `connect_url` where its owner signs it in (RouterGrowth never sees the password), then `start` it like any inbox.
 
+## Check deliverability
+
+Three checks say whether a domain and its inboxes are safe to send from. None of them needs the inbox to be hosted by RouterGrowth.
+
+```bash
+routergrowth run -c email.domain_health -i '{"domain":"getacme.com"}' --max-cost 0.01 --wait 30
+routergrowth run -c email.placement_test -i '{"method":"seed_list","name":"Q4 opener","from_email":"alex@getacme.com"}' --max-cost 0.5 --wait 30
+routergrowth run -c email.placement_results -i '{"test_id":"TEST_ID"}' --wait 45
+routergrowth run -c email.blacklist_monitor -i '{"domain":"getacme.com"}' --max-cost 1.5 --wait 30
+routergrowth run -c email.blacklist_status -i '{"domain":"getacme.com"}' --wait 30
+```
+
+- `email.domain_health` reads the domain's DNS: MX, SPF, DKIM on twenty common selectors and DMARC, with a `score` out of 100, the `issues` to fix before a campaign and `warnings`. A domain's DKIM selector can be one the check does not try: `no_dkim_found` is then a warning to verify, not a failure.
+- `email.placement_test` shows where an email lands: inbox, spam or promotions across Gmail, Google Workspace, Outlook, Microsoft 365 and Yahoo seed mailboxes. With `method: "seed_list"` (the default) it returns a `seed_list` and a `tracking_code`: send your email to those addresses from any tool, with the code anywhere in the body. With `method: "inbox"` the test is sent for you from an inbox warming with `email.warmup`; it takes `inbox_id`, `subject` and `body`, and a `schedule` (`daily`, `weekly`, `bi_weekly` or `monthly`) repeats it until `action: "unschedule"` with its `test_id`.
+- `email.placement_results` (free) lists the workspace's tests with their inbox rate. With `test_id` it adds the split by provider, SPF, DKIM and DMARC as the seeds saw them, the sending IP's reputation, a content grade and the fixes to make. A test usually completes within 15 minutes, and the full read of one test can take 30 seconds.
+- `email.blacklist_monitor` watches a sending domain or a public sending IP against the major blacklists (Spamhaus, Barracuda and others), checked once a day, the first time when it is added. `action` is `add` (the default) or `remove`.
+- `email.blacklist_status` (free) lists the monitors with their number of listings. With `domain` it adds the recent daily checks and the lists that flag it now. Run it as a [watch](/docs/api/watch) to hear the day a listing appears.
+
+Together with `email.warmup_status`, which gives each warming inbox's spam rate over 14 days, these are the reads a daily deliverability check needs. Nothing rests an inbox for you: when a check goes bad, hold its cold sends yourself and keep its warm-up running, which is what repairs its reputation. The [deliverability-watch](https://github.com/RouterGrowth/routergrowth/tree/main/skills/deliverability-watch) skill does that pass each morning.
+
 ## Send and read
 
 ```bash
@@ -116,6 +137,7 @@ Prices on this page are catalog prices, which start at the Scale plan rate; `ins
 `paid_through` on `email.inboxes` shows the paid period; the wallet ledger records each renewal as a `subscription_charge`. Status checks, listing, renaming and deleting are free; deleting refunds nothing.
 - **An unpaid renewal** is skipped rather than taking the balance below zero, and tried again every hour. After 7 days unpaid, the inbox is handed back to the provider, and a domain once no inbox is left on it.
 - **Warm-up** is charged per inbox for 30 days at a time, by `emails_per_day`: about $0.20 per daily email on an inbox RouterGrowth hosts (20 a day is about $4.05), about $0.13 on a mailbox connected from elsewhere (20 a day is about $2.57); connecting is free. `billing.note` on `inspect` gives your workspace's rate, and a start above `max_cost` is refused with `cost_limit_exceeded`, the charge in `details.quoted`. Raising the volume mid-period charges the prorated difference; pause and stop refund nothing; resuming after the paid period starts a new one. A warm-up whose renewal stays unpaid for 7 days is paused until you top up and resume it.
+`email.placement_results` and `email.blacklist_status` are free.
 
 ## Agent inboxes or Gmail
 

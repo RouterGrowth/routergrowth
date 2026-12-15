@@ -71,6 +71,8 @@ Emails you sent are already `sent` with their run id. Drafts are not sends until
 
 ## 4. Hygiene
 
+If the workspace has a `mailbox-health` table (the `deliverability-watch` skill writes it each morning), read it now: an inbox whose `cold_cap` is 0 sends no follow-up and no first touch today, only answers in open threads, and no inbox goes past its `cold_cap`.
+
 Count hard bounces since `LAST_RUN` against what the user sent since then (the whole campaign on the first run). Any spam complaint, or bounces above 5% of sends, is the kill switch: recommend the user pause sending until the list and the copy are reviewed, and draft no new first touches today.
 
 ## 5. Find what is due

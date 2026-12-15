@@ -1,0 +1,62 @@
+{
+  "skill_name": "deliverability-watch",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Check deliverability on my cold email inboxes before today's sends",
+      "should_trigger": true,
+      "assertions": [
+        "Reads email_warmup_status for every inbox and email_domain_health for every sending domain",
+        "Reads email_blacklist_status and the bounces and complaints from list_workspace_events",
+        "Gives each inbox a verdict and a cold_cap and writes them to the mailbox-health table",
+        "Keeps the warm-up running on an at-risk inbox",
+        "Calls get_operation_pricing before the first paid call of each tool",
+        "Sets max_cost on every paid call",
+        "Reports the total spent from list_runs"
+      ],
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "why are my emails landing in spam? which mailboxes are at risk",
+      "should_trigger": true,
+      "assertions": [
+        "Names the cause per inbox from the readings, and says not available for a reading it could not get",
+        "Proposes a placement test with its price and waits for approval before running it",
+        "Does not pause, stop or resize a warm-up without approval",
+        "Sets max_cost on every paid call"
+      ],
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "am I blacklisted? run the deliverability watch",
+      "should_trigger": true,
+      "assertions": [
+        "Reads email_blacklist_status and lists the domains that have no monitor",
+        "Does not add a blacklist monitor without approval, and quotes its price",
+        "Writes a briefing with the verdict counts, today's cold capacity and the decisions left to the user",
+        "Reports the total spent from list_runs"
+      ],
+      "files": []
+    },
+    {
+      "id": 4,
+      "prompt": "Set up a new sending domain and three inboxes for cold email",
+      "should_trigger": false,
+      "assertions": [
+        "Does not run the deliverability check; treats it as a setup request under the core skill"
+      ],
+      "files": []
+    },
+    {
+      "id": 5,
+      "prompt": "Verify this list of 200 email addresses",
+      "should_trigger": false,
+      "assertions": [
+        "Routes to list-enrichment or contact_verify instead"
+      ],
+      "files": []
+    }
+  ]
+}

@@ -38,6 +38,7 @@ When the request is a complete GTM job, a workflow skill in this plugin already 
 |---|---|
 | email-list-pipeline | a researched email list from one targeting sentence: companies, people, verified emails, personalised emails sent after approval |
 | sdr-daily | one day of a running campaign: triage replies, write answers and follow-ups, send the approved emails |
+| deliverability-watch | the daily check of cold email inboxes and domains: spam rate, DNS, blacklists, bounces, a cap per inbox |
 | hiring-signal-leads | leads at companies hiring for a role that implies the problem they solve, with a first email sent after approval |
 | social-lead-discovery | people who engaged with posts, hashtags or a competitor, enriched to a verified email |
 | linkedin-drafts | LinkedIn research and drafted notes or messages for people who expect to hear from them |
@@ -86,7 +87,8 @@ Field names are exact; `*` means required. Price rules here are the stable ones;
 - `email_inboxes` (free): the workspace's sending domains and inboxes with `inbox_id`. Run it before creating anything or sending.
 - `email_domain` (domain*, tracking): adds a domain the user owns for sending and returns the DNS records; re-running reports verification. `domain_dns` (domain*, records*) changes live DNS on a domain registered through RouterGrowth.
 - `create_email_inbox` (name*, domain*, display_name) on a verified domain; `rename_email_inbox` (inbox_id*, display_name*, free) is the only way to change the From name. Each domain and inbox renews every 30 days from the balance; `run` email.inbox with inbox_id + delete: true (then email.domain with domain + delete: true) hands back one the user no longer uses, free.
-- `email_warmup_start`, `email_warmup_pause`, `email_warmup_resume`, `email_warmup_stop` (inbox_id*, emails_per_day, ramp_up, timezone, first_name, last_name) and `email_warmup_status` (free). Warm-up renews every 30 days until stopped.
+- `email_warmup_start`, `email_warmup_pause`, `email_warmup_resume`, `email_warmup_stop` (inbox_id*, emails_per_day, ramp_up, timezone, first_name, last_name) and `email_warmup_status` (inbox_id; free). Warm-up renews every 30 days until stopped.
+- Deliverability checks: `email_domain_health` (domain*): MX, SPF, DKIM and DMARC with a score and the issues to fix. `email_placement_test` (method: seed_list or inbox, name, from_email, from_name, inbox_id, subject, body, providers): where an email lands across seed mailboxes; `email_placement_results` (test_id; free). `email_blacklist_monitor_add`, `email_blacklist_monitor_remove` (domain*): a daily blacklist check that renews every 30 days until removed; `email_blacklist_status` (domain; free).
 - Each of these changes something real (a charge, a recurring fee, live DNS): state what it will do and its price, and get a yes first.
 
 **Connected accounts: LinkedIn, Instagram, WhatsApp, Gmail**
@@ -174,7 +176,7 @@ The connector sends email (`email_send` from a workspace inbox, `gmail_send` fro
 
 The workflow skills in this plugin follow these rules when they send.
 
-- **Sender.** `email_inboxes` (free) lists the workspace's sending inboxes with their `inbox_id`; `gmail_accounts` (free) lists a connected Gmail. No inbox, no send: setting one up is a separate request (see Domains and email sending setup), never a side effect of a job.
+- **Sender.** `email_inboxes` (free) lists the workspace's sending inboxes with their `inbox_id`; `gmail_accounts` (free) lists a connected Gmail. No inbox, no send: setting one up is a separate request (see Domains and email sending setup), never a side effect of a job. When the workspace has a `mailbox-health` table (written by `deliverability-watch`), read the sender's row first: no cold email from an inbox whose `cold_cap` is 0 or already reached today. Replies in an open thread still go.
 - **Recipients.** Only people with a reason to hear from the user: existing customers and contacts, people who wrote first, inbound leads, event attendees, people who engaged with the user's content, introductions, or a business contact where the user has a legitimate reason and the law where the recipient lives allows it. Every address is `valid` from `contact_verify`; `get_subject_history` or `get_subjects_history` and the suppression list are checked first.
 - **Approval.** Show every message exactly as it will go: from, to, subject, full body. The user's yes covers the messages shown; editing one voids its approval until they see it again. Delivered email cannot be recalled.
 - **Pace.** Send one at a time, never in parallel, inside the daily number the user sets (low for an inbox that started sending recently). Give each an `idempotency_key` so a retry never sends twice.

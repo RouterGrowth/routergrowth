@@ -139,7 +139,8 @@ ENDPOINTS: dict[str, list[str]] = {
     "email.blacklist_monitor": ["/blacklists", "/blacklists/{blacklist_id}"],
     "email.blacklist_status": ["/blacklists", "/blacklists/{blacklist_id}"],
 }
-VERIFIED: set[str] = {"email.warmup", "email.warmup_status"}
+VERIFIED: set[str] = {"email.warmup", "email.warmup_status", "email.placement_test", "email.placement_results",
+                      "email.blacklist_monitor", "email.blacklist_status"}
 PRICING: dict[str, dict[str, int]] = {
     "email.warmup": {"base": monthly_micro(1, hosted=False), "per_result": 0},
     "email.warmup_status": {"base": 0, "per_result": 0},

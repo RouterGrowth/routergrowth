@@ -141,7 +141,7 @@ Each provider is one module in `app/adapters/`. The catalog lists the providers 
 
 ## Skills
 
-Twenty-two skills in `skills/` turn the capabilities into finished GTM work. Install them in any agent that reads skills:
+Twenty-three skills in `skills/` turn the capabilities into finished GTM work. Install them in any agent that reads skills:
 
 ```bash
 npx skills add RouterGrowth/routergrowth
@@ -183,6 +183,7 @@ They also ship in the Claude Code plugin above, and as native manifests for Code
 | Reach the people who just posted about switching CRMs, on LinkedIn then email | [`intent-messaging`](skills/intent-messaging/SKILL.md) |
 | Draft LinkedIn messages for the people who accepted my invite this week | [`linkedin-drafts`](skills/linkedin-drafts/SKILL.md) |
 | Run today's SDR loop: replies, bounces, new acceptances and the next messages | [`sdr-daily`](skills/sdr-daily/SKILL.md) |
+| Check my cold email inboxes before today's sends: which ones should rest? | [`deliverability-watch`](skills/deliverability-watch/SKILL.md) |
 | Find Reddit and X questions I can answer today, and draft the replies | [`community-help-drafts`](skills/community-help-drafts/SKILL.md) |
 
 No skill sends, posts or buys without the user's approval in the conversation.
