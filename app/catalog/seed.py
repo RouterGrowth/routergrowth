@@ -390,6 +390,17 @@ PROVIDERS: dict[str, dict] = {
         "description": "Email finder, verifier and mobile finder that bill verified results only: an email it returns is already verified, and a miss costs nothing.",
         "capabilities": ['contact.find', 'contact.verify', 'contact.phone'],
     },
+    "dataforb2b": {
+        "domain": "dataforb2b.ai",
+        "name": "DataForB2B",
+        "mode": "platform_prepaid",
+        "status": "sandbox",
+        "account": "pending",
+        "description": "A people and company database searched by filters (title, employer, location, skills, headcount, funding, tools, hiring), with profile and company enrichment, work emails and phones that bill only when found, and post and job signals.",
+        "capabilities": ["people.search", "company.search", "company.enrich", "company.technologies", "company.funding",
+                         "person.enrich", "contact.find", "contact.phone", "company.jobs",
+                         "social.search", "social.posts", "social.comments"],
+    },
     "lusha": {
         "domain": "lusha.com",
         "name": "Lusha",
@@ -663,7 +674,7 @@ CAPABILITIES: dict[str, dict] = {
         "offers": [
             _OFFER("tomba", 0, 1300, 0.0),
             _OFFER("icypeas", 0, 3500, 0.0),
-        _OFFER("hunter", 0, 1400, 0.0), _OFFER("peopledatalabs", 0, 900, 0.0), _OFFER("apollo", 0, 1500, 0.0), _OFFER("leadmagic", 0, 1200, 0.0), _OFFER("findymail", 0, 1700, 0.0)],
+        _OFFER("hunter", 0, 1400, 0.0), _OFFER("peopledatalabs", 0, 900, 0.0), _OFFER("apollo", 0, 1500, 0.0), _OFFER("leadmagic", 0, 1200, 0.0), _OFFER("findymail", 0, 1700, 0.0), _OFFER("dataforb2b", 0, 4000, 0.0)],
     },
     "contact.decision_maker": {
         "title": "Decision maker email by role",
@@ -709,7 +720,7 @@ CAPABILITIES: dict[str, dict] = {
             "type": "object",
             "required": ["domain"],
             "properties": {"domain": {"type": "string"},
-                           "linkedin_url": {"type": "string", "description": "Optional LinkedIn company page URL; skips the name lookup on the Apify route"}},
+                           "linkedin_url": {"type": "string", "description": "Optional LinkedIn company page URL; skips the name lookup on the Apify route, and the DataForB2B route enriches the page itself instead of looking up the domain"}},
         },
         "output_fields": ["company", "industry", "employee_range", "employee_count", "founded", "location", "revenue", "funding", "specialties", "competitors"],
         "billing": {"unit": "per_match", "bill_on_no_match": False,
@@ -718,7 +729,7 @@ CAPABILITIES: dict[str, dict] = {
             _OFFER("hunter", 0, 1100, 0.0), _OFFER("apify", 0, 12_000, 0.0),
             _OFFER("coresignal", 0, 1300, 0.0),
             _OFFER("peopledatalabs", 0, 900, 0.0),
-        _OFFER("crustdata", 0, 1100, 0.0), _OFFER("apollo", 0, 1400, 0.0), _OFFER("leadmagic", 0, 1000, 0.0)],
+        _OFFER("crustdata", 0, 1100, 0.0), _OFFER("apollo", 0, 1400, 0.0), _OFFER("leadmagic", 0, 1000, 0.0), _OFFER("dataforb2b", 0, 1500, 0.0)],
     },
     "company.search": {
         "title": "Company search",
@@ -737,7 +748,7 @@ CAPABILITIES: dict[str, dict] = {
         "output_fields": ["companies"],
         "billing": {"unit": "per_search", "bill_on_no_match": False,
                     "note": "Pass location with the name; a bare name matches homonyms worldwide. The exact quote is reserved before execution." + COST_PLUS_NOTE},
-        "offers": [_OFFER("icypeas", 0, 1500, 0.0), _OFFER("apify", 0, 15_000, 0.0), _OFFER("apollo", 0, 1500, 0.0)],
+        "offers": [_OFFER("icypeas", 0, 1500, 0.0), _OFFER("dataforb2b", 0, 1500, 0.0), _OFFER("apify", 0, 15_000, 0.0), _OFFER("apollo", 0, 1500, 0.0)],
     },
     "company.signals": {
         "title": "Hiring & funding signals",
@@ -765,7 +776,7 @@ CAPABILITIES: dict[str, dict] = {
         },
         "output_fields": ["company", "technologies", "last_visited"],
         "billing": {"unit": "per_match", "bill_on_no_match": False},
-        "offers": [_OFFER("wappalyzer", 0, 1100, 0.0), _OFFER("builtwith", 0, 1200, 0.0), _OFFER("predictleads", 0, 1500, 0.0), _OFFER("dataforseo", 0, 1200, 0.0), _OFFER("bloomberry", 0, 1500, 0.0)],
+        "offers": [_OFFER("wappalyzer", 0, 1100, 0.0), _OFFER("builtwith", 0, 1200, 0.0), _OFFER("predictleads", 0, 1500, 0.0), _OFFER("dataforseo", 0, 1200, 0.0), _OFFER("bloomberry", 0, 1500, 0.0), _OFFER("dataforb2b", 0, 1500, 0.0)],
     },
     "technology.changes": {
         "title": "Software start and stop signals",
@@ -911,7 +922,7 @@ CAPABILITIES: dict[str, dict] = {
         "output_fields": ["posts"],
         "billing": {"unit": "per_result", "bill_on_no_match": False,
                     "note": "The hold covers the requested limit; the charge covers the results returned, so fewer results cost less, and failures and empty results release the hold. No date filter: filter on created_at after the call." + COST_PLUS_NOTE},
-        "offers": [_OFFER("twitterapiio", 0, 1200, 0.0), _OFFER("apify", 0, 3200, 0.0), _OFFER("scrapecreators", 0, 2100, 0.0), _OFFER("tikhub", 0, 1800, 0.0)],
+        "offers": [_OFFER("twitterapiio", 0, 1200, 0.0), _OFFER("apify", 0, 3200, 0.0), _OFFER("scrapecreators", 0, 2100, 0.0), _OFFER("tikhub", 0, 1800, 0.0), _OFFER("dataforb2b", 0, 5000, 0.0)],
     },
     "ads.search": {
         "title": "Competitor ad creatives",
@@ -936,12 +947,12 @@ CAPABILITIES: dict[str, dict] = {
         "summary": "Full professional profile from a public LinkedIn profile URL or a work email: name, headline, about, location, the complete role history, education, skills, languages and certifications, follower and connection counts.",
         "input_schema": {"type": "object",
                          "properties": {"profile_url": {"type": "string", "description": "Public LinkedIn profile URL (https://www.linkedin.com/in/<name>); required on the Apify route, accepted on Apollo"},
-                                        "email": {"type": "string", "description": "Work email; served by the Apollo route only, so max_cost must cover its price"}}},
+                                        "email": {"type": "string", "description": "Work email; served by the Apollo and DataForB2B routes only, so max_cost must cover their price"}}},
         "output_fields": ["person", "role_history", "company", "education", "skills", "languages", "certifications",
                           "honors", "projects", "publications", "volunteering"],
         "billing": {"unit": "per_match", "bill_on_no_match": False},
         "offers": [_OFFER("hunter", 0, 1100, 0.0), _OFFER("apify", 0, 12_000, 0.0), _OFFER("coresignal", 0, 1300, 0.0), _OFFER("scrapin", 0, 2000, 0.0), _OFFER("crustdata", 0, 1100, 0.0),
-                   _OFFER("peopledatalabs", 0, 900, 0.0), _OFFER("apollo", 0, 1500, 0.0)],
+                   _OFFER("peopledatalabs", 0, 900, 0.0), _OFFER("apollo", 0, 1500, 0.0), _OFFER("dataforb2b", 0, 1500, 0.0)],
     },
     "contact.phone": {
         "title": "Phone number lookup",
@@ -953,7 +964,7 @@ CAPABILITIES: dict[str, dict] = {
         "output_fields": ["phone", "type", "confidence"],
         "billing": {"unit": "per_match", "bill_on_no_match": False,
                     "note": "Charged only when a number comes back, at the price of the provider that found it; a miss is free and moves to the next provider. Set max_cost to the dearest provider you accept, or the waterfall stops before it."},
-        "offers": [_OFFER("kaspr", 0, 1600, 0.0), _OFFER("lusha", 0, 1500, 0.0), _OFFER("leadmagic", 0, 1500, 0.0), _OFFER("apollo", 0, 6000, 0.0), _OFFER("findymail", 0, 2500, 0.0)],
+        "offers": [_OFFER("kaspr", 0, 1600, 0.0), _OFFER("lusha", 0, 1500, 0.0), _OFFER("leadmagic", 0, 1500, 0.0), _OFFER("apollo", 0, 6000, 0.0), _OFFER("findymail", 0, 2500, 0.0), _OFFER("dataforb2b", 0, 20_000, 0.0)],
     },
     "ads.advertiser": {
         "title": "Advertiser ad brief",
@@ -1982,7 +1993,7 @@ CAPABILITIES: dict[str, dict] = {
         "output_fields": ["posts"],
         "billing": {"unit": "per_result", "bill_on_no_match": False,
                     "note": "The hold covers the requested limit; the charge covers the results returned, so fewer results cost less, and failures and empty results release the hold. No date filter: filter on created_at after the call." + COST_PLUS_NOTE},
-        "offers": [_OFFER("twitterapiio", 0, 1200, 0.0), _OFFER("hnsearch", 0, 1500, 0.0), _OFFER("apify", 0, 3200, 0.0), _OFFER("tikhub", 0, 1800, 0.0), _OFFER("scrapecreators", 0, 2100, 0.0)],
+        "offers": [_OFFER("twitterapiio", 0, 1200, 0.0), _OFFER("hnsearch", 0, 1500, 0.0), _OFFER("apify", 0, 3200, 0.0), _OFFER("tikhub", 0, 1800, 0.0), _OFFER("scrapecreators", 0, 2100, 0.0), _OFFER("dataforb2b", 0, 5000, 0.0)],
     },
     "social.comments": {
         "title": "Post comments",
@@ -1996,7 +2007,7 @@ CAPABILITIES: dict[str, dict] = {
         "output_fields": ["comments"],
         "billing": {"unit": "per_result", "bill_on_no_match": False,
                     "note": "The hold covers the requested limit; the charge covers the comments returned. Reddit returns the comments only, not the post: read the post itself with social.post." + COST_PLUS_NOTE},
-        "offers": [_OFFER("apify", 0, 3200, 0.0), _OFFER("tikhub", 0, 1800, 0.0), _OFFER("scrapecreators", 0, 2100, 0.0)],
+        "offers": [_OFFER("apify", 0, 3200, 0.0), _OFFER("tikhub", 0, 1800, 0.0), _OFFER("scrapecreators", 0, 2100, 0.0), _OFFER("dataforb2b", 0, 5000, 0.0)],
     },
     "reviews.search": {
         "title": "Business reviews",
@@ -2130,7 +2141,7 @@ CAPABILITIES: dict[str, dict] = {
         "output_fields": ["people", "total", "next_cursor", "has_more"],
         "billing": {"unit": "per_result", "bill_on_no_match": False,
                     "note": "Three routes, cheapest first. Its rows carry the name, current title, company, company domain and LinkedIn URL, and no email: run contact.find on the rows you keep. It is a database, not a live search, and it cannot combine titles with seniority, take headcount ranges with a gap, or filter on an industry that is not a LinkedIn industry name; those searches, and the ones it finds nobody for, go to the next route. Rows it finds at another company than the ones named (its name match is word by word) are dropped and not billed. On that route detail short previews who holds the titles for the platform floor and reveals nobody, and person_ids then pays only for the people you pick. Company-constrained LinkedIn searches add up to $0.035087 per employer to the quote for identity resolution (a capped lookup); only profiles with matching current-employer ID or URL evidence are returned; this is not independent employment verification. Profiles without employer evidence are excluded, and the matched role plus all current positions are preserved. No emails are included on the LinkedIn route. The exact quote is reserved before execution; empty or unresolved searches release the hold. max_cost admits a route by its own quote, so a cap under the next route's quote ends the waterfall at the database." + COST_PLUS_NOTE},
-        "offers": [_OFFER("icypeas", 0, 1500, 0.0), _OFFER("peopledatalabs", 0, 900, 0.0), _OFFER("crustdata", 0, 1100, 0.0), _OFFER("apollo", 0, 1500, 0.0), _OFFER("apify", 0, 30_000, 0.0)],
+        "offers": [_OFFER("icypeas", 0, 1500, 0.0), _OFFER("peopledatalabs", 0, 900, 0.0), _OFFER("crustdata", 0, 1100, 0.0), _OFFER("apollo", 0, 1500, 0.0), _OFFER("dataforb2b", 0, 2000, 0.0), _OFFER("apify", 0, 30_000, 0.0)],
     },
     "company.jobs": {
         "title": "Open jobs",
@@ -2147,7 +2158,7 @@ CAPABILITIES: dict[str, dict] = {
         "output_fields": ["jobs"],
         "billing": {"unit": "per_result", "bill_on_no_match": False,
                     "note": "The hold covers the requested limit; postings dropped for lacking the query words in their title are not charged, and no postings at all releases the hold. Postings carry no headcount or industry; size the account with company.search." + COST_PLUS_NOTE},
-        "offers": [_OFFER("apify", 0, 20_000, 0.0), _OFFER("predictleads", 0, 1600, 0.0), _OFFER("leadmagic", 0, 1200, 0.0)],
+        "offers": [_OFFER("apify", 0, 20_000, 0.0), _OFFER("predictleads", 0, 1600, 0.0), _OFFER("leadmagic", 0, 1200, 0.0), _OFFER("dataforb2b", 0, 1500, 0.0)],
     },
     "company.funding": {
         "title": "Funding rounds",
@@ -2158,7 +2169,7 @@ CAPABILITIES: dict[str, dict] = {
         "output_fields": ["total_funding", "latest_round", "funding_rounds", "investors"],
         "billing": {"unit": "per_match", "bill_on_no_match": False, "note": "Charged only when funding data exists."},
         "offers": [_OFFER("predictleads", 0, 1600, 0.0), _OFFER("apollo", 0, 1500, 0.0),
-                   _OFFER("aviato", 0, 700, 0.0), _OFFER("fundable", 0, 1500, 0.0)],
+                   _OFFER("aviato", 0, 700, 0.0), _OFFER("fundable", 0, 1500, 0.0), _OFFER("dataforb2b", 0, 1500, 0.0)],
     },
     "funding.rounds": {
         "title": "Recent funding rounds feed",

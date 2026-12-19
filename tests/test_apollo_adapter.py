@@ -525,5 +525,5 @@ def test_contact_phone_waterfall_runs_cheapest_first():
     from app.catalog import wired_providers
     from app.routing import rank
     assert wired_providers("contact.phone") == ["leadmagic", "apollo", "findymail"]
-    assert [c.provider for c in rank("contact.phone", "best_value", None, None)] == ["leadmagic", "apollo", "findymail"]
+    assert [c.provider for c in rank("contact.phone", "best_value", None, None)] == ["leadmagic", "apollo", "findymail", "dataforb2b"]
 
