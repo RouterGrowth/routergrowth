@@ -261,20 +261,23 @@ FIND = {"first_name": " Jane ", "last_name": "Doe", "company_domain": "https://w
 
 def test_contact_find_runs_company_person_then_email(monkeypatch):
     monkeypatch.setattr(get_settings(), "dataforb2b_api_key", "test-key", raising=False)
-    rec = _Recorder((200, COMPANY_PAGE), (200, PEOPLE_PAGE),
+    rec = _Recorder((200, {"total_results": 1}), (200, COMPANY_PAGE), (200, PEOPLE_PAGE),
                     (200, {"profile": None, "work_email": "Jane.Doe@example.com", "work_email_provider": "google",
                            "work_email_company": None, "credits_used": 1}))
     monkeypatch.setattr(d.httpx, "post", rec)
     a = DataForB2BAdapter(0)
     r = a.execute("contact.find", a.validate_input("contact.find", FIND), None)
-    assert [s["url"] for s in rec.sent] == ["https://api.dataforb2b.ai/search/companies",
+    assert [s["url"] for s in rec.sent] == ["https://api.dataforb2b.ai/search/count",
+                                            "https://api.dataforb2b.ai/search/companies",
                                             "https://api.dataforb2b.ai/search/people",
                                             "https://api.dataforb2b.ai/enrich/profile"]
     assert all(s["headers"]["api_key"] == "test-key" for s in rec.sent)
-    assert rec.sent[1]["json"]["filters"]["conditions"] == [
+    assert rec.sent[0]["json"] == {"category": "companies", "filters": {"op": "and", "conditions": [
+        {"column": "domain", "type": "=", "value": "example.com"}]}}
+    assert rec.sent[2]["json"]["filters"]["conditions"] == [
         {"column": "first_name", "type": "=", "value": "Jane"}, {"column": "last_name", "type": "=", "value": "Doe"},
         {"column": "current_company_id", "type": "in", "value": ["org_TESTexample0001"]}]
-    assert rec.sent[2]["json"] == {"profile_identifier": "prof_TESTjanedoe0001", "enrich_work_email": True,
+    assert rec.sent[3]["json"] == {"profile_identifier": "prof_TESTjanedoe0001", "enrich_work_email": True,
                                    "company_domain": "example.com"}
     assert r.payload["credits_used"] == 3
     assert a.classify("contact.find", r).kind == "succeeded"
@@ -285,11 +288,12 @@ def test_contact_find_runs_company_person_then_email(monkeypatch):
 
 
 @pytest.mark.parametrize("answers,spent,why", [
-    ([(200, EMPTY_PAGE)], 0, "no company"),
-    ([(200, COMPANY_PAGE), (200, EMPTY_PAGE)], 1, "no person"),
-    ([(200, COMPANY_PAGE), (200, {**PEOPLE_PAGE, "total": 2})], 2, "several people"),
-    ([(200, COMPANY_PAGE), (200, PEOPLE_PAGE), (200, {"work_email": None, "credits_used": 0})], 2, ""),
-    ([(200, COMPANY_PAGE), (200, PEOPLE_PAGE), (404, {"detail": "Profile not found"})], 2, "Profile not found"),
+    ([(200, {"total_results": 0})], 0, "no company"),
+    ([(200, {"total_results": 78}), (200, {"total_results": 0})], 0, "several companies use this domain"),
+    ([(200, {"total_results": 1}), (200, COMPANY_PAGE), (200, EMPTY_PAGE)], 1, "no person"),
+    ([(200, {"total_results": 1}), (200, COMPANY_PAGE), (200, {**PEOPLE_PAGE, "total": 2})], 2, "several people"),
+    ([(200, {"total_results": 1}), (200, COMPANY_PAGE), (200, PEOPLE_PAGE), (200, {"work_email": None, "credits_used": 0})], 2, ""),
+    ([(200, {"total_results": 1}), (200, COMPANY_PAGE), (200, PEOPLE_PAGE), (404, {"detail": "Profile not found"})], 2, "Profile not found"),
 ])
 def test_contact_find_misses_are_free_and_report_what_was_spent(monkeypatch, answers, spent, why):
     monkeypatch.setattr(d.httpx, "post", _Recorder(*answers))
@@ -399,3 +403,36 @@ def test_execute_sends_the_key_header_and_reads_a_timeout(monkeypatch):
     monkeypatch.setattr(d.httpx, "post", slow)
     r = a.execute("company.enrich", {"domain": "example.com"}, None)
     assert r.status_code == 408 and a.classify("company.enrich", r).kind == "provider_timeout"
+
+
+@pytest.mark.parametrize("counts,searched_with_verified", [
+    ([{"total_results": 1}], False),
+    ([{"total_results": 4}, {"total_results": 1}], True),
+])
+def test_company_lookup_by_domain_reads_the_main_page(monkeypatch, counts, searched_with_verified):
+    answers = [(200, c) for c in counts] + [(200, COMPANY_PAGE)]
+    rec = _Recorder(*answers)
+    monkeypatch.setattr(d.httpx, "post", rec)
+    a = DataForB2BAdapter(0)
+    r = a.execute("company.enrich", a.validate_input("company.enrich", {"domain": "example.com"}), None)
+    search = rec.sent[-1]
+    assert search["url"] == "https://api.dataforb2b.ai/search/companies" and search["json"]["count"] == 1
+    verified = {"column": "page_verified", "type": "=", "value": True}
+    assert (verified in search["json"]["filters"]["conditions"]) is searched_with_verified
+    assert a.classify("company.enrich", r).kind == "succeeded"
+
+
+@pytest.mark.parametrize("counts", [
+    [{"total_results": 0}],
+    [{"total_results": 78}, {"total_results": 0}],
+    [{"total_results": 25}, {"total_results": 2}],
+])
+def test_company_lookup_on_a_shared_domain_is_a_free_miss(monkeypatch, counts):
+    rec = _Recorder(*[(200, c) for c in counts])
+    monkeypatch.setattr(d.httpx, "post", rec)
+    a = DataForB2BAdapter(0)
+    r = a.execute("company.funding", {"domain": "example.com"}, None)
+    assert all(s["url"].endswith("/search/count") for s in rec.sent)
+    o = a.classify("company.funding", r)
+    assert o.kind == "no_match" and o.billable is False
+    assert r.payload["credits_used"] == 0

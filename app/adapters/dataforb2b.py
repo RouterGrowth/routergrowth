@@ -192,8 +192,19 @@ def _company_filters(p: dict) -> dict:
     return {"op": "and", "conditions": conditions}
 
 
-def _domain_filter(domain: str) -> dict:
-    return {"op": "and", "conditions": [_cond("domain", "=", _clean_domain(domain))]}
+def _domain_filter(domain: str, verified: bool = False) -> dict:
+    conditions = [_cond("domain", "=", _clean_domain(domain))]
+    if verified:
+        conditions.append(_cond("page_verified", "=", True))
+    return {"op": "and", "conditions": conditions}
+
+
+# A domain is not unique in the company index: subsidiaries and product pages
+# reuse the parent's domain, and search rows are not ordered by size. Before a
+# paid search, a free count decides which rows to read: all of them when there
+# are few, else only the verified pages, else none (a free miss).
+DOMAIN_MAX_ROWS = {"company.enrich": 1, "company.technologies": 1, "company.funding": 1, "contact.find": 5}
+SHARED_DOMAIN = "several companies use this domain and none stands out as its main page"
 
 
 def _profile_url(value: str) -> str:
@@ -585,10 +596,38 @@ class DataForB2BAdapter:
                        headers={"api_key": get_settings().dataforb2b_api_key, "Content-Type": "application/json"})
         return r.status_code, parse_json(r)
 
+    def _count_companies(self, filters: dict) -> tuple[int, int]:
+        code, body = self._post("/search/count", {"category": "companies", "filters": filters}, TIMEOUT_S)
+        return code, int(body.get("total_results") or 0) if code == 200 else 0
+
+    def _domain_rows(self, domain: str, max_rows: int) -> tuple[int, dict | None, str]:
+        """(status, filter, miss reason): the company filter to search for a domain, or None for a free miss."""
+        code, total = self._count_companies(_domain_filter(domain))
+        if code != 200:
+            return code, None, ""
+        if total == 0:
+            return 200, None, "no company uses this domain"
+        if total == 1:
+            return 200, _domain_filter(domain), ""
+        code, verified = self._count_companies(_domain_filter(domain, verified=True))
+        if code != 200:
+            return code, None, ""
+        if 1 <= verified <= max_rows:
+            return 200, _domain_filter(domain, verified=True), ""
+        if total <= max_rows:
+            return 200, _domain_filter(domain), ""
+        return 200, None, SHARED_DOMAIN
+
     def _find(self, payload: dict) -> tuple[int, dict]:
         """contact.find in three calls. Each answer carries the records spent so far in credits_used."""
         domain = _clean_domain(payload["company_domain"])
-        code, companies = self._post("/search/companies", {"filters": _domain_filter(domain), "count": 3, "offset": 0}, TIMEOUT_S)
+        code, filters, why = self._domain_rows(domain, DOMAIN_MAX_ROWS["contact.find"])
+        if code != 200:
+            return code, {"error": "dataforb2b count failed"}
+        if filters is None:
+            return 200, {"_miss": why, "credits_used": 0.0}
+        code, companies = self._post("/search/companies", {"filters": filters, "count": DOMAIN_MAX_ROWS["contact.find"],
+                                                           "offset": 0}, TIMEOUT_S)
         spent = _records(companies) if code == 200 else 0.0
         if code != 200:
             return code, companies
@@ -618,6 +657,14 @@ class DataForB2BAdapter:
         try:
             if capability == "contact.find":
                 code, body = self._find(payload)
+            elif capability in DOMAIN_MAX_ROWS and _path(capability, payload) == "/search/companies":
+                code, filters, why = self._domain_rows(payload["domain"], DOMAIN_MAX_ROWS[capability])
+                if code == 200 and filters is None:
+                    body = {"results": [], "_miss": why, "credits_used": 0.0}
+                elif code == 200:
+                    code, body = self._post("/search/companies", {"filters": filters, "count": 1, "offset": 0}, TIMEOUT_S)
+                else:
+                    body = {"error": "dataforb2b count failed"}
             else:
                 timeout = CONTACT_TIMEOUT_S if capability == "contact.phone" else TIMEOUT_S
                 code, body = self._post(_path(capability, payload), _body(capability, payload), timeout)
