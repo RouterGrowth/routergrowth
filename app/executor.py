@@ -950,6 +950,7 @@ RAW_COST_FIELDS: dict[str, tuple[str, ...]] = {
     "namecom": ("**.purchasePrice", "**.renewalPrice", "totalPaid", "_registrar_price", "_years"),
     "leadmagic": ("credits_consumed",),
     "apollo": ("**.credits_consumed",),
+    "dataforb2b": ("**.credits_used",),
     "exa": ("costDollars",),
     "firecrawl": ("**.creditsUsed", "**.creditsCost"),
     "scrapecreators": ("credits_charged", "credits_remaining"),

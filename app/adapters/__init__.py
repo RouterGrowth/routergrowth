@@ -16,6 +16,7 @@ LIVE_ADAPTERS: dict[str, tuple[str, str, object]] = {
     "icypeas": ("icypeas", "IcypeasAdapter", lambda s: bool(s.icypeas_api_key)),
     "hunter": ("hunter", "HunterAdapter", lambda s: bool(s.hunter_api_key)),
     "findymail": ("findymail", "FindymailAdapter", lambda s: bool(s.findymail_api_key)),
+    "dataforb2b": ("dataforb2b", "DataForB2BAdapter", lambda s: bool(s.dataforb2b_api_key)),
     "millionverifier": ("millionverifier", "MillionVerifierAdapter", lambda s: bool(s.millionverifier_api_key)),
     "exa": ("exa", "ExaAdapter", lambda s: bool(s.exa_api_key)),
     "firecrawl": ("firecrawl", "FirecrawlAdapter", lambda s: bool(s.firecrawl_api_key)),

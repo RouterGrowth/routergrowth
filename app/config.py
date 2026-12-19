@@ -58,6 +58,7 @@ class Settings(BaseSettings):
     discord_client_id: str = ""
     discord_client_secret: str = ""
     discord_bot_token: str = ""
+    dataforb2b_api_key: str = ""
     dataforseo_login: str = ""
     dataforseo_password: str = ""
     leadmagic_api_key: str = ""
