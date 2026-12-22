@@ -89,6 +89,7 @@ class Settings(BaseSettings):
     provider_keys_secret_old: str = ""
     inboxkit_base_url: str = "https://api.inboxkit.com"
     postiz_base_url: str = "https://api.postiz.com/public/v1"
+    oriane_base_url: str = "https://connect.oriane.xyz/rest"
     supermemory_api_key: str = ""
     apollo_api_key: str = ""
     usajobs_api_key: str = ""

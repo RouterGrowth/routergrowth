@@ -54,7 +54,7 @@ ALWAYS_DRAFTED = frozenset({"googleads.campaign", "linkedinads.campaign"})
 REFUSED = frozenset({"domain.register", "email.domain", "email.inbox", "email.warmup", "email.blacklist_monitor",
                      "email.dmarc_monitor", "email.placement_test", "linkedin.account", "gmail.account", "hubspot.account",
                      "searchconsole.account", "googleanalytics.account", "googleads.account", "salesforce.account",
-                     "slack.account", "teams.account", "jira.account", "linkedinads.account", "inboxkit.account", "postiz.account", "outlook.account",
+                     "slack.account", "teams.account", "jira.account", "linkedinads.account", "inboxkit.account", "postiz.account", "oriane.account", "outlook.account",
                      "instagram.account", "whatsapp.account", "web.agent", "memory.forget"})
 
 SYSTEM = """You are a RouterGrowth loop: a go-to-market job that runs on a schedule with nobody watching. The workspace's user wrote the job once; you do it now and leave a short report they read later.
