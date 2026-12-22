@@ -79,7 +79,7 @@ def test_raw_keeps_a_providers_own_cost_and_run():
 
 
 NO_COST_FIELDS = {"agentmail", "bloomberry", "fal", "findymail", "gemini", "googleanalytics", "hnsearch", "hubspot", "hunter", "icypeas",
-                  "googleads", "googlemail", "inboxkit", "jira", "linkedinads", "mailivery", "outlook", "postiz", "predictleads", "salesforce", "searchconsole",
+                  "googleads", "googlemail", "inboxkit", "jira", "linkedinads", "mailivery", "oriane", "outlook", "postiz", "predictleads", "salesforce", "searchconsole",
                   "slack", "supermemory", "teams", "tikhub", "tinyfish", "tomba", "unipile"}
 
 

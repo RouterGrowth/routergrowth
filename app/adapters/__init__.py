@@ -45,6 +45,7 @@ LIVE_ADAPTERS: dict[str, tuple[str, str, object]] = {
     "outlook": ("outlook", "OutlookAdapter", lambda s: bool(s.composio_api_key)),
     "inboxkit": ("inboxkit", "InboxKitAdapter", lambda s: len(s.provider_keys_secret.strip()) >= 32),
     "postiz": ("postiz", "PostizAdapter", lambda s: len(s.provider_keys_secret.strip()) >= 32),
+    "oriane": ("oriane", "OrianeAdapter", lambda s: len(s.provider_keys_secret.strip()) >= 32),
     "supermemory": ("supermemory", "SupermemoryAdapter", lambda s: bool(s.supermemory_api_key)),
     "usaspending": ("usaspending", "USAspendingAdapter", lambda s: True),
     "grantsgov": ("grantsgov", "GrantsGovAdapter", lambda s: True),
